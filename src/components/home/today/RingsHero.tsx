@@ -9,6 +9,8 @@ import { useAuthStore } from '../../../stores/useAuthStore';
 import { useSupplementStore } from '../../../stores/useSupplementStore';
 import { useProteinPowderStore, PROTEIN_POWDER_KEY } from '../../../stores/useProteinPowderStore';
 import { useToday } from '../../../hooks/useToday';
+import { useWeeklyCalories } from '../../../hooks/useWeeklyCalories';
+import WeeklyCalorieMeter from '../../food/WeeklyCalorieMeter';
 import NutritionDetailModal from '../NutritionDetailModal';
 import AddSupplementModal from '../AddSupplementModal';
 import ProteinPowderModal from '../ProteinPowderModal';
@@ -62,6 +64,7 @@ function RingsHero({ nutrition, water, waterGoal, onOpenWeight }: Props) {
   const powderServings = useProteinPowderStore((st) => st.todayServings);
   const powderConfig = useMemo(() => configs.find((c) => c.key === PROTEIN_POWDER_KEY), [configs]);
   const today = useToday();
+  const weekly = useWeeklyCalories(today, nutrition.calories, nutrition.calorieGoal);
 
   useEffect(() => {
     if (!userId || !powderConfig) return;
@@ -235,6 +238,11 @@ function RingsHero({ nutrition, water, waterGoal, onOpenWeight }: Props) {
                 ))}
               </View>
 
+              {p.key === 'macros' && weekly && (
+                <View style={s.weekly}>
+                  <WeeklyCalorieMeter week={weekly} />
+                </View>
+              )}
             </View>
           ))}
         </ScrollView>
@@ -276,6 +284,7 @@ const createStyles = (colors: ThemeColors) =>
       maxWidth: RING_SIZE * 0.42,
     },
     centerLabel: { color: colors.textTertiary, fontSize: ms(10), lineHeight: ms(13), fontFamily: Fonts.semiBold },
+    weekly: { alignSelf: 'stretch', marginTop: sw(14), paddingHorizontal: sw(4) },
     columns: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignSelf: 'stretch', rowGap: sw(10), marginTop: sw(12) },
     col: { width: '33.33%', alignItems: 'center', paddingHorizontal: sw(4) },
     colLabel: { fontSize: ms(10), lineHeight: ms(13), fontFamily: Fonts.bold, textTransform: 'uppercase', letterSpacing: 0.6 },

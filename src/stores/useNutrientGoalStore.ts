@@ -4,6 +4,7 @@ import { getCurrentUserId } from '../lib/currentUser';
 
 const MACRO_ENABLED_KEY = '@momentum_enabled_macros';
 const MICRO_GOALS_KEY = '@momentum_micro_goals';
+const WEEKLY_BUDGET_KEY = '@momentum_weekly_budget';
 
 /* ─── Types ────────────────────────────────────────────── */
 
@@ -78,10 +79,13 @@ export function getMicroDefault(key: string, gender?: string | null): number {
 interface NutrientGoalState {
   enabledMacros: string[];
   microGoals: MicroGoalConfig[];
+  /** Weekly calorie budget (daily goal × 7) shown beside the daily one. On this phone only. */
+  weeklyBudgetEnabled: boolean;
   loaded: boolean;
 
   loadConfigs: () => Promise<void>;
   setEnabledMacros: (macros: string[]) => Promise<void>;
+  setWeeklyBudgetEnabled: (enabled: boolean) => Promise<void>;
   addMicroGoal: (config: MicroGoalConfig) => Promise<void>;
   removeMicroGoal: (key: string) => Promise<void>;
   updateMicroGoal: (key: string, dailyGoal: number) => Promise<void>;
@@ -105,6 +109,7 @@ async function save(key: string, value: unknown) {
 export const useNutrientGoalStore = create<NutrientGoalState>((set, get) => ({
   enabledMacros: DEFAULT_MACROS,
   microGoals: [],
+  weeklyBudgetEnabled: false,
   loaded: false,
 
   loadConfigs: async () => {
@@ -113,20 +118,28 @@ export const useNutrientGoalStore = create<NutrientGoalState>((set, get) => ({
     const gen = _gen;
     let enabledMacros = DEFAULT_MACROS;
     let microGoals: MicroGoalConfig[] = [];
+    let weeklyBudgetEnabled = false;
     try {
-      const [macroJson, microJson] = await Promise.all([
+      const [macroJson, microJson, weeklyJson] = await Promise.all([
         readUserScoped(MACRO_ENABLED_KEY, userId),
         readUserScoped(MICRO_GOALS_KEY, userId),
+        readUserScoped(WEEKLY_BUDGET_KEY, userId),
       ]);
       if (macroJson) enabledMacros = JSON.parse(macroJson);
       if (microJson) microGoals = JSON.parse(microJson);
+      if (weeklyJson) weeklyBudgetEnabled = JSON.parse(weeklyJson) === true;
     } catch {}
-    if (gen === _gen) set({ enabledMacros, microGoals, loaded: true });
+    if (gen === _gen) set({ enabledMacros, microGoals, weeklyBudgetEnabled, loaded: true });
   },
 
   setEnabledMacros: async (macros: string[]) => {
     set({ enabledMacros: macros });
     await save(MACRO_ENABLED_KEY, macros);
+  },
+
+  setWeeklyBudgetEnabled: async (enabled: boolean) => {
+    set({ weeklyBudgetEnabled: enabled });
+    await save(WEEKLY_BUDGET_KEY, enabled);
   },
 
   addMicroGoal: async (config: MicroGoalConfig) => {
@@ -149,6 +162,6 @@ export const useNutrientGoalStore = create<NutrientGoalState>((set, get) => ({
 
   resetForSignOut: () => {
     _gen++;
-    set({ enabledMacros: DEFAULT_MACROS, microGoals: [], loaded: false });
+    set({ enabledMacros: DEFAULT_MACROS, microGoals: [], weeklyBudgetEnabled: false, loaded: false });
   },
 }));
