@@ -16,6 +16,16 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '1.0.51',
+    date: '2026-12-02',
+    title: "What's New",
+    items: [
+      'Weekly calorie budget: turn it on in Profile → Daily Nutrition Goals to track your calories for the whole week (daily goal × 7, Monday to Sunday)',
+      'A bar under your daily calories drains as you eat and turns red if you go over, so one bigger day is fine if your week stays on track',
+    ],
+    cta: { label: 'Open Nutrition', target: 'Nutrition' },
+  },
+  {
     version: '1.0.50',
     date: '2026-11-21',
     title: "What's New",
