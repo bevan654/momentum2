@@ -21,10 +21,11 @@ export interface WeeklyCalories {
 
 /**
  * Calories for the Monday-to-Sunday week containing `date`, against the daily goal × 7.
- * `liveCalories` is that day's total as the screen already has it, so edits show at once. Every
- * day of the week comes from one small query (grouped per day, so moving between days of the same
- * week needs no new request); it reruns when the week changes, the screen is focused or the app
- * returns to the foreground. Null while the setting is off.
+ * `liveCalories` is that day's total as the screen already has it, so edits show at once. The other
+ * days come from one small query (grouped per day). It reruns when the viewed day changes (food
+ * added or deleted on the day just left is only in the live total, so the old result would be
+ * stale), the screen is focused or the app returns to the foreground; the previous result stays on
+ * screen meanwhile. Null while the setting is off.
  */
 export function useWeeklyCalories(date: string, liveCalories: number, calorieGoal: number): WeeklyCalories | null {
   const userId = useAuthStore((s) => s.user?.id);
@@ -71,7 +72,7 @@ export function useWeeklyCalories(date: string, liveCalories: number, calorieGoa
         setLoadedWeek({ key, byDay });
       });
     return () => { cancelled = true; };
-  }, [enabled, focused, userId, week.start, week.nextStart, key, tick]);
+  }, [enabled, focused, userId, date, week.start, week.nextStart, key, tick]);
 
   if (!enabled || !userId || calorieGoal <= 0) return null;
 
