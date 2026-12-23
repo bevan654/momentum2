@@ -152,7 +152,7 @@ Prefer Reanimated → Gesture Handler → FlashList → Skia → Zustand. No cus
 | `useProgramStore` | Supabase | Multi-week training programs and progress |
 | `useFoodLogStore` | Supabase + AsyncStorage (per account) | Food entries CRUD, meal configs (phone copy for a fast start), goals, catalog search; per-day cache and the food history behind Recent / "Your foods" in `stores/foodLog/` |
 | `useNutritionStore` | Supabase | Daily nutrition aggregation (synced with food store) |
-| `useNutrientGoalStore` | AsyncStorage (per account) | Which macros show + micronutrient targets (macro goal values live in `nutrition_goals`) |
+| `useNutrientGoalStore` | AsyncStorage (per account) | Which macros show + micronutrient targets + weekly calorie budget on/off (macro goal values live in `nutrition_goals`) |
 | `useSavedMealsStore` | AsyncStorage (per account) | User-saved meal templates (on this phone only) |
 | `useFavouritesStore` | AsyncStorage (per account) | Favourited foods (on this phone only) |
 | `useSupplementStore` | Supabase + AsyncStorage (per account) | Water and any supplement (presets + custom, `user_supplements`): entries, goals, quick amounts (water's on the phone only), optimistic |

@@ -360,7 +360,7 @@ function FoodLoggerScreen() {
               <Text style={styles.statusText}>Loading…</Text>
             </View>
           ) : null}
-          <NutritionHero entries={entries} goals={goals} />
+          <NutritionHero entries={entries} goals={goals} date={selectedDate} />
           <HydrationStrip isToday={isToday} />
           <View style={styles.mealsGap} />
           <MealList

@@ -6,7 +6,9 @@ import { sw, ms } from '../../theme/responsive';
 import { Fonts } from '../../theme/typography';
 import type { FoodEntry, NutritionGoals } from '../../stores/useFoodLogStore';
 import { useNutrientGoalStore } from '../../stores/useNutrientGoalStore';
+import { useWeeklyCalories } from '../../hooks/useWeeklyCalories';
 import CalorieRing from './CalorieRing';
+import WeeklyCalorieMeter from './WeeklyCalorieMeter';
 import MacroBars, { type MacroBarItem } from './MacroBars';
 import NutrientDetailOverlay from './NutrientDetailOverlay';
 import { sumMacros, sumMicros } from './dayTotals';
@@ -14,10 +16,12 @@ import { sumMacros, sumMicros } from './dayTotals';
 interface Props {
   entries: FoodEntry[];
   goals: NutritionGoals;
+  /** The diary day shown (YYYY-MM-DD); the weekly meter covers its Monday-Sunday week. */
+  date: string;
 }
 
-/** Day summary: calorie ring (what's left) beside protein / carbs / fat bars. Tap for the full breakdown. */
-function NutritionHero({ entries, goals }: Props) {
+/** Day summary: calorie ring (what's left) beside protein / carbs / fat bars, plus the weekly calorie meter if on. Tap for the full breakdown. */
+function NutritionHero({ entries, goals, date }: Props) {
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [expanded, setExpanded] = useState(false);
@@ -32,6 +36,7 @@ function NutritionHero({ entries, goals }: Props) {
   }, [loaded, loadConfigs]);
 
   const totals = useMemo(() => sumMacros(entries), [entries]);
+  const weekly = useWeeklyCalories(date, totals.calories, goals.calorie_goal);
 
   const macros: MacroBarItem[] = useMemo(() => {
     const enabled = new Set(enabledMacros);
@@ -76,6 +81,8 @@ function NutritionHero({ entries, goals }: Props) {
           </View>
           {macros.length > 0 && <MacroBars items={macros} />}
         </View>
+
+        {weekly && <WeeklyCalorieMeter week={weekly} />}
 
         <View style={styles.footer}>
           {microGoals.length > 0 && (
